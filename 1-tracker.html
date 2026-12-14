@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>متابعة العملاء — ZERO</title>
+<meta name="description" content="شيت متابعة بسيط: كل عميل محتمل، حالته، وميعاد المتابعة. البيانات بتتحفظ على جهازك." />
+<style>
+  :root { --ink:#f2efec; --ink-2:#a8a29d; --bg:#0c0f0e; --panel:#141918; --line:#262d2c; --teal:#73a89a; --red:#ed313e; --amber:#d9a441; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--ink); }
+  body { font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,system-ui,sans-serif; line-height:1.7; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:680px; margin:0 auto; padding:20px 16px 60px; }
+  .brand { display:flex; align-items:center; gap:8px; font-size:12px; letter-spacing:.18em; color:var(--ink-2); text-transform:uppercase; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--teal); }
+  h1 { font-size:24px; margin:14px 0 6px; }
+  .lead { color:var(--ink-2); font-size:13px; margin:0 0 18px; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+  .stat { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-size:13px; color:var(--ink-2); }
+  .stat b { color:var(--ink); font-size:16px; margin-inline-start:6px; }
+  form { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px; display:grid; gap:10px; grid-template-columns:1fr 1fr; }
+  form .full { grid-column:1 / -1; }
+  label { display:block; font-size:12px; color:var(--ink-2); margin-bottom:4px; }
+  input, select, textarea { width:100%; background:#0f1413; border:1px solid var(--line); color:var(--ink); border-radius:10px; padding:10px; font:inherit; font-size:14px; }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--teal); outline-offset:1px; }
+  button { font-family:inherit; cursor:pointer; }
+  .primary { background:var(--teal); color:#0b1110; border:0; border-radius:12px; padding:11px 18px; font-size:14px; font-weight:700; }
+  .ghost { background:transparent; border:1px solid var(--line); color:var(--ink-2); border-radius:12px; padding:9px 14px; font-size:13px; }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; margin:20px 0 10px; }
+  .chip { border:1px solid var(--line); background:transparent; color:var(--ink-2); padding:7px 12px; border-radius:999px; font-size:12px; }
+  .chip[aria-pressed="true"] { background:var(--teal); border-color:var(--teal); color:#0b1110; font-weight:700; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:10px; }
+  .card h3 { margin:0 0 4px; font-size:15px; }
+  .meta { color:var(--ink-2); font-size:12px; }
+  .note { color:var(--ink-2); font-size:13px; margin-top:6px; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center; }
+  .actions select { width:auto; padding:6px 8px; font-size:12px; }
+  .due { color:var(--amber); font-size:12px; }
+  .overdue { color:var(--red); font-size:12px; font-weight:700; }
+  .empty { color:var(--ink-2); font-size:14px; padding:24px 0; text-align:center; }
+  .foot { margin-top:26px; border-top:1px solid var(--line); padding-top:14px; color:var(--ink-2); font-size:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><span class="dot"></span> ZERO · متابعة العملاء</div>
+  <h1>شيت المتابعة</h1>
+  <p class="lead">كل عميل محتمل، هو فين دلوقتي، وإمتى تكلمه تاني. البيانات بتتحفظ على الجهاز اللي انت عليه بس — مش بتتبعت لأي سيرفر.</p>
+
+  <div class="stats">
+    <div class="stat">الكل<b id="s-all">0</b></div>
+    <div class="stat">مستني رد<b id="s-wait">0</b></div>
+    <div class="stat">متابعة متأخرة<b id="s-late">0</b></div>
+    <div class="stat">اتفقنا<b id="s-won">0</b></div>
+  </div>
+
+  <form id="form">
+    <div><label for="name">اسم البيزنس</label><input id="name" required placeholder="عيادة النور" /></div>
+    <div><label for="area">المنطقة</label><input id="area" placeholder="مدينة نصر" /></div>
+    <div><label for="type">النوع</label>
+      <select id="type">
+        <option>عيادة</option><option>مطعم</option><option>جيم</option><option>متجر</option><option>عقارات</option><option>تاني</option>
+      </select>
+    </div>
+    <div><label for="phone">رقم التواصل</label><input id="phone" inputmode="tel" placeholder="01xxxxxxxxx" /></div>
+    <div><label for="stage">الحالة</label>
+      <select id="stage">
+        <option>لسه</option><option>بعتت</option><option>رد</option><option>مكالمة</option><option>عرض</option><option>اتفقنا</option><option>رفض</option>
+      </select>
+    </div>
+    <div><label for="due">ميعاد المتابعة</label><input id="due" type="date" /></div>
+    <div class="full"><label for="note">ملاحظة</label><textarea id="note" rows="2" placeholder="بيرد على الواتساب ببطء، عايز يشوف ديمو"></textarea></div>
+    <div class="full"><button class="primary" type="submit">ضيف العميل</button></div>
+  </form>
+
+  <div class="filters" id="filters"></div>
+  <div id="list"></div>
+
+  <p class="foot">الشيت ده بيشتغل من المتصفح. لو مسحت بيانات المتصفح، البيانات بتمسح معاها — استخدم «انسخ البيانات» كل فترة كنسخة احتياطية.</p>
+</div>
+
+<script>
+const STAGES = ['لسه','بعتت','رد','مكالمة','عرض','اتفقنا','رفض'];
+const KEY = 'zero-tracker-v1';
+let items = [];
+let filter = 'الكل';
+
+try { items = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { items = []; }
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} }
+
+function today() {
+  const d = new Date();
+  return d.toISOString().slice(0, 10);
+}
+
+function render() {
+  const list = document.getElementById('list');
+  const shown = filter === 'الكل' ? items : items.filter((item) => item.stage === filter);
+  list.innerHTML = '';
+  if (!shown.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = items.length ? 'مفيش عملاء في الحالة دي.' : 'لسه مفيش عملاء. ضيف أول واحد من الفورم فوق.';
+    list.appendChild(empty);
+  }
+  shown.forEach((item) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const title = document.createElement('h3');
+    title.textContent = item.name;
+    card.appendChild(title);
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = [item.type, item.area, item.phone].filter(Boolean).join(' · ');
+    card.appendChild(meta);
+
+    if (item.note) {
+      const note = document.createElement('div');
+      note.className = 'note';
+      note.textContent = item.note;
+      card.appendChild(note);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+
+    const select = document.createElement('select');
+    STAGES.forEach((stage) => {
+      const option = document.createElement('option');
+      option.value = stage;
+      option.textContent = stage;
+      option.selected = stage === item.stage;
+      select.appendChild(option);
+    });
+    select.addEventListener('change', () => { item.stage = select.value; save(); render(); });
+    actions.appendChild(select);
+
+    if (item.due) {
+      const due = document.createElement('span');
+      const late = item.due < today() && item.stage !== 'اتفقنا' && item.stage !== 'رفض';
+      due.className = late ? 'overdue' : 'due';
+      due.textContent = late ? 'متأخر — كان ' + item.due : 'متابعة ' + item.due;
+      actions.appendChild(due);
+    }
+
+    const remove = document.createElement('button');
+    remove.className = 'ghost';
+    remove.type = 'button';
+    remove.textContent = 'امسح';
+    remove.addEventListener('click', () => {
+      items = items.filter((other) => other.id !== item.id);
+      save(); render();
+    });
+    actions.appendChild(remove);
+
+    card.appendChild(actions);
+    list.appendChild(card);
+  });
+
+  const counts = {
+    all: items.length,
+    wait: items.filter((item) => item.stage === 'بعتت' || item.stage === 'رد').length,
+    late: items.filter((item) => item.due && item.due < today() && item.stage !== 'اتفقنا' && item.stage !== 'رفض').length,
+    won: items.filter((item) => item.stage === 'اتفقنا').length,
+  };
+  document.getElementById('s-all').textContent = counts.all;
+  document.getElementById('s-wait').textContent = counts.wait;
+  document.getElementById('s-late').textContent = counts.late;
+  document.getElementById('s-won').textContent = counts.won;
+}
+
+function renderFilters() {
+  const wrap = document.getElementById('filters');
+  wrap.innerHTML = '';
+  ['الكل', ...STAGES].forEach((stage) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'chip';
+    button.textContent = stage;
+    button.setAttribute('aria-pressed', String(filter === stage));
+    button.addEventListener('click', () => { filter = stage; renderFilters(); render(); });
+    wrap.appendChild(button);
+  });
+}
+
+document.getElementById('form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const value = (id) => document.getElementById(id).value.trim();
+  const item = {
+    id: String(Date.now()),
+    name: value('name'),
+    area: value('area'),
+    type: document.getElementById('type').value,
+    phone: value('phone'),
+    stage: document.getElementById('stage').value,
+    due: document.getElementById('due').value,
+    note: value('note'),
+  };
+  if (!item.name) return;
+  items.unshift(item);
+  save();
+  event.target.reset();
+  render();
+});
+
+renderFilters();
+render();
+</script>
+</body>
+</html>
