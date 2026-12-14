@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>جرّب البوت بنفسك — ZERO</title>
 <meta name="description" content="ديمو تفاعلي لبوت واتساب بيرد على عملاء عيادة، مطعم، جيم، ومتجر — بالمصري." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="جرّب بوت الواتساب بنفسك — ZERO" />
+<meta property="og:description" content="اختار نوع البيزنس، اسأل زي عميل حقيقي، وشوف البوت بيرد بالمصري." />
+<meta property="og:url" content="https://zero-wabot.github.io/bot-demo/" />
+<meta name="twitter:card" content="summary" />
+
 <style>
   :root {
     --ink: #f2efec; --ink-2: #a8a29d; --bg: #0c0f0e; --panel: #141918; --panel-2: #1b2120;
@@ -37,6 +43,10 @@
   .note strong { color: var(--ink); }
   .cta { margin-top: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; font-size: 14px; }
   .cta b { color: var(--teal); }
+  .footnav { display:flex; flex-wrap:wrap; gap:14px; margin-top:22px; padding-top:16px; border-top:1px solid var(--line); font-size:13px; }
+  .footnav a { color:var(--ink-2); text-decoration:none; }
+  .footnav a:hover { color:var(--teal); }
+
 </style>
 </head>
 <body>
@@ -56,7 +66,13 @@
 
   <div class="cta">لو عايز بوت زي ده على رقمك، <b>رد على الرسالة اللي جبت منها اللينك</b> وأنا أجهزه على مقاس شغلك.</div>
 
-  <p class="note"><strong>الفرق بين الديمو والحقيقي:</strong> هنا الردود ثابتة. في النسخة الحقيقية الردود بتتكتب من بياناتك انت، والبوت بيبعت تذكيرات، ويحوّل لموظف، ويسجل كل محادثة في لوحة تحكم عربية. الصفحة دي مفيش فيها رقم واتساب ولا رسالة بتخرج منها.</p>
+  <nav class="footnav">
+    <a href="./">الديمو</a>
+    <a href="checker.html">فاحص الرسايل</a>
+    <a href="guide.html">دليل التشغيل</a>
+    <a href="about.html">مين أنا</a>
+  </nav>
+  <p class="note"><strong>الفرق بين الديمو والحقيقي:</strong> هنا الردود ثابتة، وكل الأسعار والمواعيد اللي في الأمثلة دي خيالية — مش أسعار أي عيادة أو مطعم حقيقي. في النسخة الحقيقية الردود بتتكتب من بياناتك انت، والبوت بيبعت تذكيرات، ويحوّل لموظف، ويسجل كل محادثة في لوحة تحكم عربية. الصفحة دي مفيش فيها رقم واتساب ولا رسالة بتخرج منها.</p>
 </div>
 
 <script>
