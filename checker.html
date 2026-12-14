@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>افحص رسالتك قبل ما تبعتها — ZERO</title>
+<meta name="description" content="فاحص محلي لرسايل واتساب: يقولك فيها إيه اللي يعرض رقمك للحظر وإزاي تصلحه." />
+<style>
+  :root { --ink:#f2efec; --ink-2:#a8a29d; --bg:#0c0f0e; --panel:#141918; --line:#262d2c; --teal:#73a89a; --red:#ed313e; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--ink); }
+  body { font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,system-ui,sans-serif; line-height:1.7; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:560px; margin:0 auto; padding:20px 16px 48px; }
+  .brand { display:flex; align-items:center; gap:8px; font-size:12px; letter-spacing:.18em; color:var(--ink-2); text-transform:uppercase; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--teal); }
+  h1 { font-size:26px; line-height:1.35; margin:14px 0 8px; }
+  .lead { color:var(--ink-2); font-size:14px; margin:0 0 20px; }
+  textarea { width:100%; min-height:150px; background:var(--panel); border:1px solid var(--line); color:var(--ink); border-radius:16px; padding:14px; font:inherit; font-size:15px; line-height:1.8; resize:vertical; }
+  textarea:focus { outline:2px solid var(--teal); outline-offset:1px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .btn { border:1px solid var(--line); background:var(--panel); color:var(--ink); padding:9px 14px; border-radius:12px; font-size:13px; cursor:pointer; font-family:inherit; }
+  .btn[aria-pressed="true"] { background:var(--teal); border-color:var(--teal); color:#0b1110; font-weight:700; }
+  .btn.ghost { background:transparent; color:var(--ink-2); }
+  .label { color:var(--ink-2); font-size:13px; margin:24px 0 8px; }
+  .score { display:flex; align-items:baseline; gap:8px; margin:6px 0 12px; }
+  .score b { font-size:46px; line-height:1; font-weight:700; }
+  .score span { color:var(--ink-2); font-size:14px; }
+  .score.low b { color:var(--teal); }
+  .score.mid b { color:var(--ink); }
+  .score.high b { color:var(--red); }
+  .level { font-size:15px; font-weight:700; margin:0 0 8px; }
+  ul { padding-inline-start:20px; margin:0 0 16px; }
+  li { font-size:14px; color:var(--ink); margin-bottom:8px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px; font-size:14px; margin-top:20px; }
+  .card b { color:var(--teal); }
+  .foot { margin-top:24px; border-top:1px solid var(--line); padding-top:16px; color:var(--ink-2); font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><span class="dot"></span> ZERO · WaBot Pro</div>
+  <h1>افحص رسالتك قبل ما تبعتها</h1>
+  <p class="lead">الصق الرسالة اللي هتبعتها على واتساب، وشوف فيها إيه اللي ممكن يعرض رقمك أو رقم عميلك للحظر. الفحص بيحصل في المتصفح بس — مفيش نص بيتبعت لأي مكان.</p>
+
+  <textarea id="text" placeholder="الصق الرسالة هنا…"></textarea>
+  <div class="row">
+    <button class="btn" type="button" id="bad">مثال رسالة وحشة</button>
+    <button class="btn" type="button" id="good">مثال رسالة كويسة</button>
+    <button class="btn ghost" type="button" id="clear">امسح</button>
+  </div>
+
+  <div class="label">الحالتين</div>
+  <div class="row">
+    <button class="btn" type="button" id="bulk" aria-pressed="false">هبعت نفس النص لأكتر من ٢٠ رقم</button>
+    <button class="btn" type="button" id="cold" aria-pressed="false">أول رسالة لرقم مش متسجل عندي</button>
+  </div>
+
+  <div class="label">النتيجة</div>
+  <p class="level" id="level">خطر منخفض</p>
+  <div class="score low" id="score"><b id="value">0</b><span>من ١٠٠</span></div>
+  <ul id="issues"></ul>
+
+  <div class="card"><b>القاعدة اللي بتحمي الرقم:</b> أول رسالة لرقم جديد من غير موافقة = أعلى سبب للحظر. خلي أول رسالة قصيرة، فيها اسمك، وسبب واضح إنك بتبعت، ومن غير لينك.</div>
+
+  <div class="label">قبل أي إرسال جماعي</div>
+  <ul>
+    <li>ابعت لحد موافق على الرسايل. الموافقة بتتاخد على ورق أو رسالة قديمة، مش بالافتراض.</li>
+    <li>قسّم الأرقام على أيام: ٢٠٠ في اليوم سقف، والرسايل متباعدة بدقايق.</li>
+    <li>خلّي كل رسالة فيها اسم الشخص ولو كلمة واحدة مختلفة. النص الواحد المتكرر أسرع طريق للحظر.</li>
+    <li>لو رقم اتقفل مرة، غيّر النص والطريقة قبل ما تغيّر الرقم.</li>
+  </ul>
+
+  <p class="foot">الفحص ده إرشادي ومبني على أنماط معروفة، مش ضمان. القرار النهائي لواتساب. لو عايز بوت يبعت لعملائك من غير ما يعرض رقمك للخطر، رد على الرسالة اللي جبت منها اللينك.</p>
+</div>
+
+<script>
+const spamWords = ['خصم','تخفيض','عرض خاص','عروض','مجانًا','مجانا','اربح','اضغط','اشترك الآن','لفترة محدودة','سارع','الآن وقبل','كلمني خاص','ابعتلي واتساب','ربح مضمون','استثمار'];
+const badExample = 'عرض خاص!! خصم 50% لفترة محدودة جدا!! لو عايز تزود مبيعاتك وتبقى من أفضل البيزنسات في مصر اضغط على اللينك ده https://example.com/offer وسارع قبل ما العرض يخلص!! كلمني على 01000000000';
+const goodExample = 'أهلاً أستاذ محمد، أنا من ZERO. بشتغل مع عيادات أسنان في مدينة نصر على تنظيم مواعيد الواتساب. لو تحب أوريك في دقيقتين إزاي بيشتغل على رقمكم، قولي وأنا أظبط معاك.';
+
+const textEl = document.getElementById('text');
+const levelEl = document.getElementById('level');
+const scoreEl = document.getElementById('score');
+const valueEl = document.getElementById('value');
+const issuesEl = document.getElementById('issues');
+const bulkBtn = document.getElementById('bulk');
+const coldBtn = document.getElementById('cold');
+let bulk = false, cold = false;
+
+function score(text, isBulk, isCold) {
+  const issues = [];
+  let value = 0;
+  if (!text.trim()) return { value: 0, issues };
+  const links = (text.match(/https?:\/\/|www\./g) || []).length;
+  if (links >= 2) { value += 20; issues.push('فيه أكتر من لينك. واتساب بيعتبر الرسايل دي إعلانات.'); }
+  else if (links === 1) { value += 10; issues.push('فيها لينك. في أول رسالة لرقم غريب، اللينك بيقلل فرصة الرد وبيرفع خطر التبليغ.'); }
+  if (text.length > 600) { value += 15; issues.push('الرسالة طويلة جدًا. الناس مش بتقرا أكتر من ٣ سطور في أول رسالة.'); }
+  else if (text.length > 300) { value += 8; issues.push('الرسالة أطول من اللازم لأول تواصل.'); }
+  const found = spamWords.filter((word) => text.includes(word));
+  if (found.length) { value += Math.min(30, found.length * 8); issues.push('فيه كلمات بتفلتر عند واتساب: ' + found.join('، ') + '.'); }
+  const bangs = (text.match(/!/g) || []).length;
+  if (bangs > 2) { value += 10; issues.push('علامات تعجب كتير. ده من أوضح علامات الرسايل الجماعية.'); }
+  if (/01[0-9]{9}/.test(text)) { value += 8; issues.push('فيها رقم تليفون مكتوب. الأرقام في نص الرسالة بترفع احتمال التبليغ.'); }
+  if (!/أستاذ|أستاذة|مهندس|د\.|حضرتك|اسم حضرتك|أهلاً/.test(text)) { value += 10; issues.push('مفيش أي تخصيص في البداية. الرسالة بتبان مرسلة لعدد كبير.'); }
+  if (isBulk) { value += 15; issues.push('هتبعت نفس النص لأكتر من ٢٠ رقم. ده أكتر حاجة بتقفل الأرقام.'); }
+  if (isCold) { value += 20; issues.push('أول رسالة لرقم مش متسجل عندك. لازم يكون فيه سبب واضح إنك بتبعتله.'); }
+  return { value: Math.min(100, value), issues };
+}
+
+function render() {
+  const result = score(textEl.value, bulk, cold);
+  const level = result.value >= 50 ? 'خطر عالي' : result.value >= 20 ? 'خطر متوسط' : 'خطر منخفض';
+  const tone = result.value >= 50 ? 'high' : result.value >= 20 ? 'mid' : 'low';
+  levelEl.textContent = level;
+  scoreEl.className = 'score ' + tone;
+  valueEl.textContent = result.value;
+  issuesEl.innerHTML = '';
+  if (!textEl.value.trim()) {
+    const li = document.createElement('li');
+    li.textContent = 'لسه مفيش رسالة. الصق النص أو دوس على «مثال رسالة وحشة» وشوف الفرق.';
+    issuesEl.appendChild(li);
+    return;
+  }
+  if (!result.issues.length) {
+    const li = document.createElement('li');
+    li.textContent = 'مفيش حاجة ظاهرة في الرسالة دي. لو لسه أول مرة تكلم الرقم، خليها قصيرة ومحددة ومتكررهاش.';
+    issuesEl.appendChild(li);
+    return;
+  }
+  result.issues.forEach((issue) => {
+    const li = document.createElement('li');
+    li.textContent = issue;
+    issuesEl.appendChild(li);
+  });
+}
+
+document.getElementById('bad').addEventListener('click', () => { textEl.value = badExample; render(); });
+document.getElementById('good').addEventListener('click', () => { textEl.value = goodExample; render(); });
+document.getElementById('clear').addEventListener('click', () => { textEl.value = ''; render(); });
+bulkBtn.addEventListener('click', () => { bulk = !bulk; bulkBtn.setAttribute('aria-pressed', String(bulk)); render(); });
+coldBtn.addEventListener('click', () => { cold = !cold; coldBtn.setAttribute('aria-pressed', String(cold)); render(); });
+textEl.addEventListener('input', render);
+render();
+</script>
+</body>
+</html>
