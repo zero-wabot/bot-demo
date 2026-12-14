@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>جرّب البوت بنفسك — ZERO</title>
+<meta name="description" content="ديمو تفاعلي لبوت واتساب بيرد على عملاء عيادة، مطعم، جيم، ومتجر — بالمصري." />
+<style>
+  :root {
+    --ink: #f2efec; --ink-2: #a8a29d; --bg: #0c0f0e; --panel: #141918; --panel-2: #1b2120;
+    --line: #262d2c; --teal: #73a89a; --teal-soft: #1d2a27;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+  body { font-family: "Segoe UI", "Noto Naskh Arabic", Tahoma, system-ui, sans-serif; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 20px 16px 40px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .18em; color: var(--ink-2); text-transform: uppercase; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
+  h1 { font-size: 26px; line-height: 1.35; margin: 14px 0 8px; }
+  .lead { color: var(--ink-2); font-size: 14px; margin: 0 0 20px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip { border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 9px 14px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #0b1110; font-weight: 600; }
+  .chat { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 16px; min-height: 320px; max-height: 52vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 84%; padding: 11px 14px; border-radius: 16px; font-size: 14px; white-space: pre-wrap; }
+  .msg.bot { align-self: flex-start; background: var(--teal-soft); border-end-start-radius: 6px; }
+  .msg.me { align-self: flex-end; background: var(--panel-2); border-end-end-radius: 6px; }
+  .typing { align-self: flex-start; color: var(--ink-2); font-size: 13px; padding: 4px 6px; }
+  .suggest { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+  .sug { border: 1px dashed var(--line); background: transparent; color: var(--ink-2); padding: 8px 12px; border-radius: 12px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .sug:hover { color: var(--ink); border-color: var(--teal); }
+  form { display: flex; gap: 8px; }
+  input[type="text"] { flex: 1; background: var(--panel); border: 1px solid var(--line); color: var(--ink); border-radius: 14px; padding: 13px 14px; font-size: 15px; font-family: inherit; }
+  input[type="text"]:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+  button.send { background: var(--teal); color: #0b1110; border: 0; border-radius: 14px; padding: 0 20px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .note { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px; color: var(--ink-2); font-size: 13px; }
+  .note strong { color: var(--ink); }
+  .cta { margin-top: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; font-size: 14px; }
+  .cta b { color: var(--teal); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><span class="dot"></span> ZERO · WaBot Pro</div>
+  <h1>جرّب البوت بنفسك</h1>
+  <p class="lead">اختار نوع البيزنس، واسأل زي عميل حقيقي. الردود هنا مكتوبة مقدمًا عشان تشوف الشكل — البوت الحقيقي بيتبنى على أسعارك ومواعيدك انت.</p>
+
+  <div class="chips" id="types"></div>
+  <div class="chat" id="chat" aria-live="polite"></div>
+  <div class="suggest" id="suggest"></div>
+
+  <form id="form" autocomplete="off">
+    <input id="input" type="text" placeholder="اكتب سؤالك…" aria-label="اكتب سؤالك" />
+    <button class="send" type="submit">ابعت</button>
+  </form>
+
+  <div class="cta">لو عايز بوت زي ده على رقمك، <b>رد على الرسالة اللي جبت منها اللينك</b> وأنا أجهزه على مقاس شغلك.</div>
+
+  <p class="note"><strong>الفرق بين الديمو والحقيقي:</strong> هنا الردود ثابتة. في النسخة الحقيقية الردود بتتكتب من بياناتك انت، والبوت بيبعت تذكيرات، ويحوّل لموظف، ويسجل كل محادثة في لوحة تحكم عربية. الصفحة دي مفيش فيها رقم واتساب ولا رسالة بتخرج منها.</p>
+</div>
+
+<script>
+const bots = {
+  clinic: {
+    label: 'عيادة',
+    opening: 'أهلاً بيك في عيادة النور. تحب تحجز موعد ولا تسأل عن حاجة؟',
+    suggestions: ['المواعيد بكام؟', 'فيه موعد بكرة؟', 'العنوان فين؟', 'بتقبلوا تأمين؟'],
+    rules: [
+      [['سعر','كام','بكام','تكلفة','فلوس'], 'الكشف ٢٠٠ جنيه، التنظيف ٦٠٠، الحشو ٤٥٠. أي خدمة تحب تعرف سعرها؟'],
+      [['موعد','احجز','أحجز','حجز','متاح','فاضي'], 'فاضل بكرة ٣ و٤ العصر و٦ بالليل. تحب أحجزلك مين؟'],
+      [['عنوان','فين','مكان','لوكيشن'], '٢٥ شارع التحرير، الدور التاني، قريب من محطة المترو.'],
+      [['مفتوح','مواعيد العمل','بتفتحوا','بتقفلوا','شغالين'], 'من السبت للخميس، من ١٠ الصبح لـ٩ بالليل. الجمعة مقفول.'],
+      [['دكتور','طبيب','مين'], 'د. أحمد سامي، أسنان عام وتجميل، موجود السبت والتلات والخميس.'],
+      [['تأمين','تامين'], 'بنقبل مصر للتأمين وميترو كير. لو عندك شركة تانية ابعتلي اسمها وأتأكدلك.']
+    ],
+    fallback: 'مش متأكد إني فهمت. ممكن تسألني عن الأسعار، المواعيد، العنوان، أو التأمين.'
+  },
+  restaurant: {
+    label: 'مطعم',
+    opening: 'أهلاً بيك في مطعم البستان. تحب تشوف المنيو ولا توصلك حاجة؟',
+    suggestions: ['عندكم إيه؟', 'التوصيل بكام؟', 'فيه ترابيزة بكرة؟', 'بتفتحوا لحد امتى؟'],
+    rules: [
+      [['منيو','أكل','اكل','عندكم'], 'المشاوي المشكلة ٣٢٠، الفراخ المشوية ١٨٠، الكفتة ١٥٠، الرز ٤٠، السلطة ٣٠.'],
+      [['توصيل','ديليفري','بتوصلوا','دليفري'], 'التوصيل ٢٥ جنيه للمعادي، ٣٥ للمقطم، ومدة ٣٠ لـ٤٠ دقيقة.'],
+      [['حجز','ترابيزة','طاولة','اقعد'], 'فيه ترابيزة لـ٤ بكرة ٨ بالليل. أحجزلك؟'],
+      [['مواعيد','بتفتحوا','بتقفلوا','امتى','مقفول'], 'من ١٢ الضهر لـ٢ بالليل كل يوم.'],
+      [['سعر','كام','بكام'], 'المشاوي المشكلة ٣٢٠، والفراخ ١٨٠. تحب أشوفلك حاجة تانية؟']
+    ],
+    fallback: 'تحب أشوفلك المنيو، التوصيل، أو أحجزلك ترابيزة؟'
+  },
+  gym: {
+    label: 'جيم',
+    opening: 'أهلاً بيك في جيم زيرو. عايز تعرف الأسعار ولا تحجز حصة تجريبية؟',
+    suggestions: ['الاشتراك بكام؟', 'بتفتحوا امتى؟', 'فيه مدرب؟', 'فيه حصة تجريبية؟'],
+    rules: [
+      [['سعر','اشتراك','كام','بكام'], 'الشهر ٧٠٠، التلات شهور ١٨٠٠، السنة ٦٠٠٠.'],
+      [['مواعيد','بتفتحوا','بتقفلوا','امتى'], 'من ٦ الصبح لـ١٢ بالليل كل يوم.'],
+      [['مدرب','كوتش','تمرين'], 'المدرب موجود من ٥ لـ١٠ بالليل، والبرنامج بيتكتب على حسب هدفك.'],
+      [['تجربة','تجريبي','مجاني'], 'فيه حصة تجريبية مجانية. أحجزلك بكرة ٧ بالليل؟']
+    ],
+    fallback: 'تحب تعرف الأسعار، المواعيد، المدرب، أو تحجز حصة تجريبية؟'
+  },
+  shop: {
+    label: 'متجر',
+    opening: 'أهلاً بيك في متجر ليلى. تسأل عن مقاس، سعر، ولا توصيل؟',
+    suggestions: ['المقاسات المتاحة؟', 'السعر كام؟', 'التوصيل بكام؟', 'الدفع إزاي؟'],
+    rules: [
+      [['مقاس','مقاسات','متوفر','لون','ألوان'], 'المقاسات المتاحة M وL، وفيه أسود وبيج. تحب أحجزلك مقاس؟'],
+      [['سعر','كام','بكام'], 'الفستان ٨٥٠ جنيه، والجاكيت ١٢٠٠.'],
+      [['توصيل','شحن','بتوصلوا'], 'التوصيل ٤٠ جنيه للقاهرة والجيزة، ٦٠ لباقي المحافظات، وخلال يومين.'],
+      [['دفع','فودافون','كاش','فيزا'], 'الدفع عند الاستلام أو فودافون كاش، والفيزا متاحة على الموقع.'],
+      [['استبدال','مرتجع','ترجيع'], 'الاستبدال خلال ١٤ يوم بشرط إن التاج مفتحش.']
+    ],
+    fallback: 'اسألني عن المقاسات، السعر، التوصيل، الدفع، أو الاستبدال.'
+  }
+};
+
+const typeWrap = document.getElementById('types');
+const chat = document.getElementById('chat');
+const suggest = document.getElementById('suggest');
+const form = document.getElementById('form');
+const input = document.getElementById('input');
+let current = 'clinic';
+
+function answer(bot, text) {
+  const clean = text.trim().toLowerCase();
+  for (const [words, reply] of bot.rules) {
+    if (words.some((w) => clean.includes(w))) return reply;
+  }
+  return bot.fallback;
+}
+
+function bubble(from, text) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + from;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function renderTypes() {
+  typeWrap.innerHTML = '';
+  Object.entries(bots).forEach(([id, bot]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'chip';
+    button.textContent = bot.label;
+    button.setAttribute('aria-pressed', String(id === current));
+    button.addEventListener('click', () => select(id));
+    typeWrap.appendChild(button);
+  });
+}
+
+function renderSuggestions() {
+  suggest.innerHTML = '';
+  bots[current].suggestions.forEach((question) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'sug';
+    button.textContent = question;
+    button.addEventListener('click', () => send(question));
+    suggest.appendChild(button);
+  });
+}
+
+function select(id) {
+  current = id;
+  chat.innerHTML = '';
+  bubble('bot', bots[id].opening);
+  renderTypes();
+  renderSuggestions();
+}
+
+function send(text) {
+  const value = (text || '').trim();
+  if (!value) return;
+  bubble('me', value);
+  input.value = '';
+  const bot = bots[current];
+  const typing = document.createElement('div');
+  typing.className = 'typing';
+  typing.textContent = 'بيكتب…';
+  chat.appendChild(typing);
+  chat.scrollTop = chat.scrollHeight;
+  setTimeout(() => {
+    typing.remove();
+    bubble('bot', answer(bot, value));
+  }, 500);
+}
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  send(input.value);
+});
+
+select('clinic');
+</script>
+</body>
+</html>
