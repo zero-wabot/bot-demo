@@ -39,12 +39,21 @@
   .overdue { color:var(--red); font-size:12px; font-weight:700; }
   .empty { color:var(--ink-2); font-size:14px; padding:24px 0; text-align:center; }
   .foot { margin-top:26px; border-top:1px solid var(--line); padding-top:14px; color:var(--ink-2); font-size:12px; }
+  .backup { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:10px 0 18px; }
+  .backup label.ghost { cursor:pointer; }
+  .hint { font-size:13px; color:var(--ink-2); }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="brand"><span class="dot"></span> ZERO · متابعة العملاء</div>
   <h1>شيت المتابعة</h1>
+  <div class="backup">
+    <button class="ghost" type="button" id="backup">نسخة احتياطية</button>
+    <label class="ghost" for="restore">استرجاع نسخة</label>
+    <input id="restore" type="file" accept="application/json,.json" hidden />
+    <span id="backup-note" class="hint"></span>
+  </div>
   <p class="lead">كل عميل محتمل، هو فين دلوقتي، وإمتى تكلمه تاني. البيانات بتتحفظ على الجهاز اللي انت عليه بس — مش بتتبعت لأي سيرفر.</p>
 
   <div class="stats">
@@ -87,7 +96,15 @@ let filter = 'الكل';
 
 try { items = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { items = []; }
 
-function save() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} }
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(items));
+    return true;
+  } catch (e) {
+    alert('مقدرتش أحفظ التغيير. التخزين في المتصفح اتملى أو مقفول. اعمل نسخة احتياطية فورًا.');
+    return false;
+  }
+}
 
 function today() {
   const d = new Date();
@@ -151,6 +168,8 @@ function render() {
     remove.type = 'button';
     remove.textContent = 'امسح';
     remove.addEventListener('click', () => {
+      const sure = confirm('تمسح ' + item.name + ' من الشيت؟ الحذف مش بيترجع.');
+      if (!sure) return;
       items = items.filter((other) => other.id !== item.id);
       save(); render();
     });
@@ -171,6 +190,43 @@ function render() {
   document.getElementById('s-late').textContent = counts.late;
   document.getElementById('s-won').textContent = counts.won;
 }
+
+document.getElementById('backup').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'zero-tracker-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  document.getElementById('backup-note').textContent = 'نزلت نسخة فيها ' + items.length + ' عميل.';
+});
+
+document.getElementById('restore').addEventListener('change', async (event) => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data)) throw new Error('not-array');
+    const known = new Set(items.map((item) => item.id));
+    let added = 0;
+    for (const row of data) {
+      if (!row || !row.name) continue;
+      const id = row.id || String(Date.now() + Math.random());
+      if (known.has(id)) continue;
+      known.add(id);
+      items.push({ id, name: row.name, area: row.area || '', type: row.type || 'عيادة', phone: row.phone || '', stage: row.stage || 'لسه', due: row.due || '', note: row.note || '' });
+      added += 1;
+    }
+    save(); render();
+    document.getElementById('backup-note').textContent = 'اتضاف ' + added + ' عميل من النسخة.';
+  } catch (error) {
+    document.getElementById('backup-note').textContent = 'الملف مش نسخة صالحة.';
+  }
+  event.target.value = '';
+});
 
 function renderFilters() {
   const wrap = document.getElementById('filters');
